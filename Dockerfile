@@ -3,17 +3,13 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
-# Copy project files
-COPY ["Player-Avoid-List.csproj", "./"]
+COPY ["PlayerAvoidList.csproj", "./"]
 
-# Restore NuGet packages
-RUN dotnet restore "Player-Avoid-List.csproj"
+RUN dotnet restore "PlayerAvoidList.csproj"
 
-# Copy the remaining source code
 COPY . .
 
-# Publish the application
-RUN dotnet publish "Player-Avoid-List.csproj" \
+RUN dotnet publish "PlayerAvoidList.csproj" \
     -c Release \
     -o /app/publish \
     --no-restore
@@ -28,4 +24,4 @@ EXPOSE 8080
 
 ENV ASPNETCORE_URLS=http://+:8080
 
-ENTRYPOINT ["dotnet", "Player-Avoid-List.dll"]
+ENTRYPOINT ["dotnet", "PlayerAvoidList.dll"]
