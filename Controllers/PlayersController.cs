@@ -48,7 +48,7 @@ namespace PlayerAvoidList.Controllers
         // GET: Players/Create
         public IActionResult Create()
         {
-            ViewData["GameId"] = new SelectList(_context.Games, "Id", "Id");
+            ViewData["GameId"] = new SelectList(_context.Games, "Id", "Name");
             return View();
         }
 
@@ -65,7 +65,7 @@ namespace PlayerAvoidList.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["GameId"] = new SelectList(_context.Games, "Id", "Id", player.GameId);
+            ViewData["GameId"] = new SelectList(_context.Games, "Id", "Name", player.GameId);
             return View(player);
         }
 
@@ -82,7 +82,7 @@ namespace PlayerAvoidList.Controllers
             {
                 return NotFound();
             }
-            ViewData["GameId"] = new SelectList(_context.Games, "Id", "Id", player.GameId);
+            ViewData["GameId"] = new SelectList(_context.Games, "Id", "Name", player.GameId);
             return View(player);
         }
 
@@ -118,7 +118,7 @@ namespace PlayerAvoidList.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["GameId"] = new SelectList(_context.Games, "Id", "Id", player.GameId);
+            ViewData["GameId"] = new SelectList(_context.Games, "Id", "Name", player.GameId);
             return View(player);
         }
 
