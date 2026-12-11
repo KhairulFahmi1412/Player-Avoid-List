@@ -1,4 +1,5 @@
-﻿services:
+﻿
+services:
   db:
     image: postgres:16-alpine
     container_name: pal-db
@@ -29,16 +30,16 @@
     depends_on:
       db:
         condition: service_healthy
-
-  tunnel:
-    image: cloudflare/cloudflared:latest
-    container_name: pal-tunnel
-    restart: unless-stopped
-    command: tunnel --no-autoupdate run
-    environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
-    depends_on:
-      - web
+    networks:
+      default: {}
+      cloudflare-network:
+        aliases:
+          - pal-web
 
 volumes:
   postgres_data:
+
+networks:
+  cloudflare-network:
+    external: true
+    name: cloudflare-network
