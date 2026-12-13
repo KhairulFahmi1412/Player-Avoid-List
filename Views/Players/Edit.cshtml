@@ -1,49 +1,59 @@
-﻿@model PlayerAvoidList.Models.Player
+﻿```cshtml
+@model PlayerAvoidList.Models.Player
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit Player";
 }
 
-<h1>Edit</h1>
-
-<h4>Player</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            <div class="form-group">
-                <label asp-for="PlayerName" class="control-label"></label>
-                <input asp-for="PlayerName" class="form-control" />
-                <span asp-validation-for="PlayerName" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="SteamProfileUrl" class="control-label"></label>
-                <input asp-for="SteamProfileUrl" class="form-control" />
-                <span asp-validation-for="SteamProfileUrl" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Notes" class="control-label"></label>
-                <input asp-for="Notes" class="form-control" />
-                <span asp-validation-for="Notes" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="GameId" class="control-label"></label>
-                <select asp-for="GameId" class="form-control" asp-items="ViewBag.GameId"></select>
-                <span asp-validation-for="GameId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
+<div class="mb-4">
+    <h1 class="mb-1">Edit Player</h1>
+    <p class="text-muted mb-0">Update the player's information.</p>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
+<div class="form-card">
+    <form asp-action="Edit">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <input type="hidden" asp-for="Id" />
+
+        <div class="mb-3">
+            <label asp-for="PlayerName" class="form-label">Player Name</label>
+            <input asp-for="PlayerName" class="form-control"
+                   placeholder="Enter player name" />
+            <span asp-validation-for="PlayerName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="SteamProfileUrl" class="form-label">Steam Profile URL</label>
+            <input asp-for="SteamProfileUrl" class="form-control"
+                   placeholder="https://steamcommunity.com/profiles/..." />
+            <span asp-validation-for="SteamProfileUrl" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Notes" class="form-label">Notes</label>
+            <textarea asp-for="Notes" class="form-control" rows="4"
+                      placeholder="Add any notes about this player..."></textarea>
+            <span asp-validation-for="Notes" class="text-danger"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="GameId" class="form-label">Game</label>
+            <select asp-for="GameId" class="form-select"
+                    asp-items="ViewBag.GameId"></select>
+            <span asp-validation-for="GameId" class="text-danger"></span>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to Players</a>
+        </div>
+    </form>
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }
+```

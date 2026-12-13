@@ -290,3 +290,29 @@ footer {
         margin-left: 0;
     }
 }
+
+/* Create and Edit forms */
+
+.form-card {
+    background-color: var(--pal-surface);
+    border: 1px solid var(--pal-border);
+    border-radius: var(--pal-radius);
+    padding: 2rem;
+    max-width: 650px;
+    box-shadow: var(--pal-shadow);
+}
+
+    .form-card textarea {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .form-card .text-danger {
+        font-size: 0.875rem;
+    }
+
+@media (max-width: 576px) {
+    .form-card {
+        padding: 1.25rem;
+    }
+}
