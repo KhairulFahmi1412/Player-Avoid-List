@@ -19,21 +19,21 @@
         <div class="mb-3">
             <label asp-for="PlayerName" class="form-label">Player Name</label>
             <input asp-for="PlayerName" class="form-control"
-                   placeholder="Enter player name" />
+                   placeholder="Enter player name" maxlength="100" />
             <span asp-validation-for="PlayerName" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
             <label asp-for="SteamProfileUrl" class="form-label">Steam Profile URL</label>
             <input asp-for="SteamProfileUrl" class="form-control"
-                   placeholder="https://steamcommunity.com/profiles/..." />
+                   placeholder="https://steamcommunity.com/profiles/..." maxlength="500" />
             <span asp-validation-for="SteamProfileUrl" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
             <label asp-for="Notes" class="form-label">Notes</label>
             <textarea asp-for="Notes" class="form-control" rows="4"
-                      placeholder="Add any notes about this player..."></textarea>
+                      placeholder="Add any notes about this player..." maxlength="2000"></textarea>
             <span asp-validation-for="Notes" class="text-danger"></span>
         </div>
 
