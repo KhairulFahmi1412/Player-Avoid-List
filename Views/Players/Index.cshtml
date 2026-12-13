@@ -1,53 +1,116 @@
 ﻿@model IEnumerable<PlayerAvoidList.Models.Player>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Players";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="https://cdn.datatables.net/3.1.8/css/dataTables.bootstrap5.css" />
 }
 
 <h1>List of Players In List</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create" class="btn btn-primary">Create New</a>
 </p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.PlayerName)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.SteamProfileUrl)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Notes)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Game)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.PlayerName)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.SteamProfileUrl)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Notes)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Game.Name)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
+
+<div class="mb-3" style="max-width: 250px;">
+    <label for="gameFilter" class="form-label">Filter by Game</label>
+    <select id="gameFilter" class="form-select">
+        <option value="">All Games</option>
+    </select>
+</div>
+
+<div class="table-responsive">
+    <table id="playersTable" class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>
+                    @Html.DisplayNameFor(model => model.PlayerName)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.SteamProfileUrl)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.Notes)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.Game)
+                </th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.PlayerName)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.SteamProfileUrl)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Notes)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Game.Name)
+                    </td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                        <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                        <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/3.1.8/js/dataTables.js"></script>
+    <script src="https://cdn.datatables.net/3.1.8/js/dataTables.bootstrap5.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // Initialise DataTables
+            const table = new DataTable('#playersTable', {
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50],
+                order: [[0, 'asc']],
+                columnDefs: [
+                    {
+                        targets: 4,
+                        orderable: false,
+                        searchable: false
+                    }
+                ]
+            });
+
+            // Populate game filter dynamically
+            const gameFilter = document.getElementById('gameFilter');
+
+            const games = table
+                .column(3)
+                .data()
+                .unique()
+                .sort()
+                .toArray();
+
+            games.forEach(function (game) {
+                const option = document.createElement('option');
+                option.value = game;
+                option.textContent = game;
+                gameFilter.appendChild(option);
+            });
+
+            // Apply game filter
+            gameFilter.addEventListener('change', function () {
+                table.column(3).search(this.value).draw();
+            });
+
+        });
+    </script>
 }
-    </tbody>
-</table>
