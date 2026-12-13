@@ -1,42 +1,71 @@
 ﻿@model PlayerAvoidList.Models.Player
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Player Details";
 }
 
-<h1>Details</h1>
-
-<div>
-    <h4>Player</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PlayerName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PlayerName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.SteamProfileUrl)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.SteamProfileUrl)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Notes)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Notes)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Game)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Game.Name)
-        </dd>
-    </dl>
+<div class="mb-4">
+    <h1 class="mb-1">Player Details</h1>
+    <p class="text-muted mb-0">View the player's information.</p>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+
+<div class="form-card">
+    <div class="player-details">
+        <div class="detail-item">
+            <div class="detail-label">Player Name</div>
+            <div class="detail-value">@Model.PlayerName</div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Steam Profile URL</div>
+            <div class="detail-value">
+                @if (!string.IsNullOrWhiteSpace(Model.SteamProfileUrl))
+                {
+                    <a href="@Model.SteamProfileUrl"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        @Model.SteamProfileUrl
+                    </a>
+                }
+                else
+                {
+                    <span class="text-muted">Not provided</span>
+                }
+            </div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Notes</div>
+            <div class="detail-value notes-value">
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    @Model.Notes
+                }
+                else
+                {
+                    <span class="text-muted">No notes</span>
+                }
+            </div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Game</div>
+            <div class="detail-value">@(Model.Game?.Name ?? "Unknown")</div>
+        </div>
+    </div>
+
+    <hr class="my-4" />
+
+    <div class="d-flex gap-2">
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-primary">
+            Edit Player
+        </a>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to Players
+        </a>
+    </div>
 </div>

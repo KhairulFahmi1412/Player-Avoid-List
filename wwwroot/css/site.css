@@ -316,3 +316,48 @@ footer {
         padding: 1.25rem;
     }
 }
+
+
+/* Player details */
+.player-details {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.detail-label {
+    color: var(--pal-muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.detail-value {
+    color: var(--pal-text);
+    overflow-wrap: anywhere;
+}
+
+.notes-value {
+    white-space: pre-wrap;
+}
+
+/* Delete warning */
+.delete-warning {
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 1rem;
+    color: #991b1b;
+}
+
+    .delete-warning p {
+        font-size: 0.9rem;
+        margin-top: 0.35rem;
+    }
