@@ -7,6 +7,17 @@ DotNetEnv.Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
+var configConnection = builder.Configuration
+    .GetConnectionString("DefaultConnection");
+
+var envConnection = Environment.GetEnvironmentVariable(
+    "ConnectionStrings__DefaultConnection");
+
+Console.WriteLine($"Config connection string exists: {!string.IsNullOrEmpty(configConnection)}");
+Console.WriteLine($"Environment connection string exists: {!string.IsNullOrEmpty(envConnection)}");
+Console.WriteLine($"Config matches environment: {configConnection == envConnection}");
+Console.WriteLine($"Config connection string: {configConnection?.Replace("Password=root", "Password=[HIDDEN]")}");
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
