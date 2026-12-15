@@ -28,6 +28,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__DefaultConnection: "Host=pal-db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      PAL_OIDC_CLIENT_SECRET: ${PAL_OIDC_CLIENT_SECRET}
     depends_on:
       db:
         condition: service_healthy

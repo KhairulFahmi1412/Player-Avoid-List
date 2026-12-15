@@ -37,11 +37,11 @@ builder.Services
             ? "https://localhost:7227/"
             : "https://sso.kaifahmi.dev/";
 
-        if (!builder.Environment.IsDevelopment())
-        {
-            options.MetadataAddress =
-                "http://sso:8080/.well-known/openid-configuration";
-        }
+        //if (!builder.Environment.IsDevelopment())
+        //{
+        //    options.MetadataAddress =
+        //        "http://sso:8080/.well-known/openid-configuration";
+        //}
 
         options.ClientId = "pal";
         options.ClientSecret = Environment.GetEnvironmentVariable(
