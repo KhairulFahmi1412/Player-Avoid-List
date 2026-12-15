@@ -33,12 +33,16 @@ builder.Services
 
         options.SaveTokens = true;
 
+        options.SignedOutCallbackPath = "/signout-callback-oidc";
+
         options.Scope.Clear();
         options.Scope.Add("openid");
         options.Scope.Add("profile");
         options.Scope.Add("email");
 
         options.GetClaimsFromUserInfoEndpoint = true;
+
+
     });
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>

@@ -27,6 +27,18 @@
                 <span>Player Avoid List</span>
 
             </a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post"
+                      class="d-flex">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="nav-link btn btn-link">
+                        Logout
+                    </button>
+                </form>
+            }
         </nav>
     </header>
     <div class="container">
