@@ -2,10 +2,23 @@ using Microsoft.EntityFrameworkCore;
 using PlayerAvoidList.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.HttpOverrides;
+using System.Net;
 
 DotNetEnv.Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor |
+        ForwardedHeaders.XForwardedProto |
+        ForwardedHeaders.XForwardedHost;
+
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 var configConnection = builder.Configuration
     .GetConnectionString("DefaultConnection");
@@ -67,6 +80,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 //Line to auto apply migrations when program starts (for old laptop that can't run the command line tools)
 using (var scope = app.Services.CreateScope())
