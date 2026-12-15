@@ -31,9 +31,17 @@ builder.Services
     .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddOpenIdConnect(OpenIdConnectDefaults.AuthenticationScheme, options =>
     {
+        //options.RequireHttpsMetadata = false;
+
         options.Authority = builder.Environment.IsDevelopment()
             ? "https://localhost:7227/"
             : "https://sso.kaifahmi.dev/";
+
+        if (!builder.Environment.IsDevelopment())
+        {
+            options.MetadataAddress =
+                "http://sso:8080/.well-known/openid-configuration";
+        }
 
         options.ClientId = "pal";
         options.ClientSecret = Environment.GetEnvironmentVariable(
@@ -52,8 +60,6 @@ builder.Services
         options.Scope.Add("email");
 
         options.GetClaimsFromUserInfoEndpoint = true;
-
-
     });
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
