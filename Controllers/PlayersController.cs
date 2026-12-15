@@ -7,9 +7,11 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using PlayerAvoidList.Data;
 using PlayerAvoidList.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PlayerAvoidList.Controllers
 {
+    [Authorize]
     public class PlayersController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -159,6 +161,15 @@ namespace PlayerAvoidList.Controllers
         private bool PlayerExists(int id)
         {
             return _context.Players.Any(e => e.Id == id);
+        }
+
+        public IActionResult TestAuth()
+        {
+            return Content(
+                $"Authenticated: {User.Identity?.IsAuthenticated}\n" +
+                $"Username: {User.Identity?.Name}\n" +
+                $"Claims: {string.Join(", ", User.Claims.Select(c => $"{c.Type}={c.Value}"))}"
+            );
         }
     }
 }
