@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.HttpOverrides;
 using System.Net;
+using System.Security.Claims;
+using PlayerAvoidList.Models;
 
 DotNetEnv.Env.Load();
 
@@ -73,6 +75,58 @@ builder.Services
         options.Scope.Add("email");
 
         options.GetClaimsFromUserInfoEndpoint = true;
+
+        //For JIT User Registration
+        options.Events.OnTicketReceived = async context =>
+        {
+            var db = context.HttpContext.RequestServices
+                .GetRequiredService<ApplicationDbContext>();
+
+            var principal = context.Principal!;
+
+            // Retrieve SSO identity
+            var subject = principal.FindFirst("sub")?.Value
+                ?? principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            var issuer = options.Authority!;
+
+            if (string.IsNullOrEmpty(subject))
+            {
+                throw new Exception("SSO subject claim is missing.");
+            }
+
+            // Check whether user already exists in PAL
+            var user = await db.PalUsers.FirstOrDefaultAsync(u =>
+                u.Issuer == issuer &&
+                u.SsoSubject == subject);
+
+            // Register user if this is their first login
+            if (user == null)
+            {
+                user = new PalUser
+                {
+                    Issuer = issuer,
+                    SsoSubject = subject,
+                    Email = principal.FindFirst(ClaimTypes.Email)?.Value
+                        ?? principal.FindFirst("email")?.Value,
+                    DisplayName = principal.FindFirst(ClaimTypes.Name)?.Value
+                        ?? principal.FindFirst("name")?.Value
+                };
+
+                db.PalUsers.Add(user);
+
+                await db.SaveChangesAsync();
+            }
+
+            // Synchronize user information from SSO
+            user.Email = principal.FindFirst(ClaimTypes.Email)?.Value
+                ?? principal.FindFirst("email")?.Value;
+
+            user.DisplayName = principal.FindFirst(ClaimTypes.Name)?.Value
+                ?? principal.FindFirst("name")?.Value;
+
+            await db.SaveChangesAsync();
+        };
     });
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>

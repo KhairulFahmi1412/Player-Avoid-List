@@ -10,16 +10,27 @@ public class ApplicationDbContext : DbContext
     {
     }
 
-	protected override void OnModelCreating(ModelBuilder modelBuilder)
-	{
-		base.OnModelCreating(modelBuilder);
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
 
-		modelBuilder.Entity<Game>().HasData(
-			new Game { Id = 1, Name = "Dota 2" },
-			new Game { Id = 2, Name = "Delta Force" }
-		);
-	}
+        modelBuilder.Entity<Game>().HasData(
+            new Game { Id = 1, Name = "Dota 2" },
+            new Game { Id = 2, Name = "Delta Force" }
+        );
 
-	public DbSet<Player> Players { get; set; }
-	public DbSet<Game> Games { get; set; }
+        modelBuilder.Entity<PalUser>()
+            .HasIndex(u => new { u.Issuer, u.SsoSubject })
+            .IsUnique();
+
+        modelBuilder.Entity<Player>()
+            .HasOne(p => p.CreatedByUser)
+            .WithMany(u => u.PlayersAdded)
+            .HasForeignKey(p => p.CreatedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+
+    public DbSet<Player> Players { get; set; }
+    public DbSet<Game> Games { get; set; }
+    public DbSet<PalUser> PalUsers { get; set; }
 }

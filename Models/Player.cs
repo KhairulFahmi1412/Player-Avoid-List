@@ -19,4 +19,8 @@ public class Player
     public int GameId { get; set; }
 
     public Game? Game { get; set; } = null!; //nav property, uses GameID to let EF CORE access the game object
+
+    public int? CreatedByUserId { get; set; }
+
+    public PalUser? CreatedByUser { get; set; }
 }
