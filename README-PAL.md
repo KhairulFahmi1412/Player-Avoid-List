@@ -7,6 +7,8 @@ provide its own independent user sign-in system.
 
 The repository for SSO can be found here: https://github.com/KhairulFahmi1412/SSO
 
+Note: During development, running PAL locally requires that the SSO project is also running locally in another VS Instance and reachable for sign-in to work.
+
 ## Technologies
 
 -   **.NET 8 / ASP.NET Core MVC** --- application framework and web
