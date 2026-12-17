@@ -13,7 +13,10 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark mb-3 justify-content-center">
+        <nav class="navbar navbar-expand-sm navbar-dark mb-3 pal-navbar">
+
+            <div class="pal-navbar-spacer"></div>
+
             <a class="navbar-brand d-flex align-items-center gap-2"
                asp-area=""
                asp-controller="Players"
@@ -25,20 +28,22 @@
                      height="32" />
 
                 <span>Player Avoid List</span>
-
             </a>
-            @if (User.Identity?.IsAuthenticated == true)
-            {
-                <form asp-controller="Account"
-                      asp-action="Logout"
-                      method="post"
-                      class="d-flex">
-                    @Html.AntiForgeryToken()
-                    <button type="submit" class="nav-link btn btn-link">
-                        Logout
-                    </button>
-                </form>
-            }
+
+            <div class="pal-navbar-actions">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-controller="Account"
+                          asp-action="Logout"
+                          method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="nav-link btn btn-link">
+                            Logout
+                        </button>
+                    </form>
+                }
+            </div>
+
         </nav>
     </header>
     <div class="container">
