@@ -24,7 +24,9 @@ namespace PlayerAvoidList.Controllers
         // GET: Players
         public async Task<IActionResult> Index()
         {
-            var applicationDbContext = _context.Players.Include(p => p.Game);
+            var applicationDbContext = _context.Players
+                .Include(p => p.Game)
+                .Include(p => p.CreatedByUser);
             return View(await applicationDbContext.ToListAsync());
         }
 
@@ -63,15 +65,36 @@ namespace PlayerAvoidList.Controllers
         {
             if (ModelState.IsValid)
             {
-                _context.Add(player);
+                // Retrieve the authenticated SSO subject
+                var subject = User.FindFirst("sub")?.Value
+                    ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+                if (string.IsNullOrEmpty(subject))
+                {
+                    return Forbid();
+                }
+
+                // Find the corresponding PAL user
+                var palUser = await _context.PalUsers
+                    .SingleOrDefaultAsync(u => u.SsoSubject == subject);
+
+                if (palUser == null)
+                {
+                    return Forbid();
+                }
+
+                // Associate the player with the current PAL user
+                player.CreatedByUserId = palUser.Id;
+
+                _context.Players.Add(player);
                 await _context.SaveChangesAsync();
+
                 return RedirectToAction(nameof(Index));
             }
+
             ViewData["GameId"] = new SelectList(_context.Games, "Id", "Name", player.GameId);
             return View(player);
         }
-
-        // GET: Players/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)

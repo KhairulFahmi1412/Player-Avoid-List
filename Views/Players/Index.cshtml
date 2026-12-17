@@ -47,6 +47,9 @@
                 <th>
                     @Html.DisplayNameFor(model => model.Game)
                 </th>
+                <th>
+                    Added By
+                </th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -76,6 +79,16 @@
                     </td>
                     <td>
                         @Html.DisplayFor(modelItem => item.Game.Name)
+                    </td>
+                    <td>
+                        @if (item.CreatedByUser == null)
+                        {
+                            <span class="text-muted">Unknown</span>
+                        }
+                        else
+                        {
+                            @Html.DisplayFor(modelItem => item.CreatedByUser.DisplayName)
+                    }
                     </td>
                     <td>
                         <div class="d-flex gap-2">
