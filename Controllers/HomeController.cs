@@ -17,7 +17,8 @@ namespace PlayerAvoidList.Controllers
 
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction("Index", "Players");
+            //return View();
         }
 
         public IActionResult Privacy()
