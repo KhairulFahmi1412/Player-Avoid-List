@@ -17,13 +17,16 @@ namespace PlayerAvoidList.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly SteamService _steamService;
+        private readonly SteamNameSyncService _steamNameSyncService;
 
         public PlayersController(
             ApplicationDbContext context,
-            SteamService steamService)
+            SteamService steamService,
+            SteamNameSyncService steamNameSyncService)
         {
             _context = context;
             _steamService = steamService;
+            _steamNameSyncService = steamNameSyncService;
         }
 
         // GET: Players
@@ -296,6 +299,20 @@ namespace PlayerAvoidList.Controllers
                 $"SteamID64: {player.SteamId64}\n" +
                 $"Latest Steam Name: {player.LatestSteamName}\n" +
                 $"Updated: {player.SteamNameLastUpdated:yyyy-MM-dd HH:mm:ss} UTC");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResyncSteamNames(
+            CancellationToken cancellationToken)
+        {
+            var updatedCount = await _steamNameSyncService
+                .SyncSteamNamesAsync(cancellationToken);
+
+            TempData["SuccessMessage"] =
+                $"Steam sync completed. Successfully synced {updatedCount} player(s).";
+
+            return RedirectToAction(nameof(Index));
         }
 
         public IActionResult TestAuth()

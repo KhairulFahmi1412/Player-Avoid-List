@@ -39,7 +39,10 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddHttpClient<SteamService>()
     .RemoveAllLoggers();
-builder.Services.AddHostedService<SteamNameSyncService>();
+builder.Services.AddSingleton<SteamNameSyncService>();
+
+builder.Services.AddHostedService(provider =>
+    provider.GetRequiredService<SteamNameSyncService>());
 
 // Authentication configuration
 builder.Services

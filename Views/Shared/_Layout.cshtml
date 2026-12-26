@@ -34,14 +34,43 @@
             <div class="pal-navbar-actions">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <form asp-controller="Account"
-                          asp-action="Logout"
-                          method="post">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="nav-link btn btn-link">
-                            Logout
+                    <div class="dropdown">
+                        <button class="btn btn-outline-light dropdown-toggle"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                            Account
                         </button>
-                    </form>
+
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <form asp-controller="Players"
+                                      asp-action="ResyncSteamNames"
+                                      method="post">
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="bi bi-arrow-repeat me-2"></i>
+                                        Resync Steam Names
+                                    </button>
+                                </form>
+                            </li>
+
+                            <li><hr class="dropdown-divider" /></li>
+
+                            <li>
+                                <form asp-controller="Account"
+                                      asp-action="Logout"
+                                      method="post">
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit" class="dropdown-item">
+                                        Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
                 }
             </div>
 

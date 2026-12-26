@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using PlayerAvoidList.Data;
 
 namespace PlayerAvoidList.Services;
@@ -7,6 +8,7 @@ public class SteamNameSyncService : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<SteamNameSyncService> _logger;
+    private readonly SemaphoreSlim _syncLock = new(1, 1);
 
     public SteamNameSyncService(
         IServiceScopeFactory scopeFactory,
@@ -27,82 +29,109 @@ public class SteamNameSyncService : BackgroundService
             {
                 await SyncSteamNamesAsync(stoppingToken);
             }
+            catch (OperationCanceledException)
+                when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex,
                     "An error occurred during Steam name synchronization.");
             }
 
-            await Task.Delay(TimeSpan.FromHours(24), stoppingToken);
+            try
+            {
+                await Task.Delay(TimeSpan.FromHours(24), stoppingToken);
+            }
+            catch (OperationCanceledException)
+                when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
         }
     }
 
-    private async Task SyncSteamNamesAsync(
-        CancellationToken stoppingToken)
+    public async Task<int> SyncSteamNamesAsync(
+        CancellationToken cancellationToken = default)
     {
-        using var scope = _scopeFactory.CreateScope();
+        await _syncLock.WaitAsync(cancellationToken);
 
-        var context = scope.ServiceProvider
-            .GetRequiredService<ApplicationDbContext>();
-
-        var steamService = scope.ServiceProvider
-            .GetRequiredService<SteamService>();
-
-        var players = await context.Players
-            .Where(p => !string.IsNullOrWhiteSpace(p.SteamProfileUrl))
-            .ToListAsync(stoppingToken);
-
-        _logger.LogInformation(
-            "Found {Count} players with Steam profile URLs.",
-            players.Count);
-
-        foreach (var player in players)
+        try
         {
-            stoppingToken.ThrowIfCancellationRequested();
+            using var scope = _scopeFactory.CreateScope();
 
-            // Resolve SteamID64 only if it hasn't been saved before.
-            if (string.IsNullOrWhiteSpace(player.SteamId64))
+            var context = scope.ServiceProvider
+                .GetRequiredService<ApplicationDbContext>();
+
+            var steamService = scope.ServiceProvider
+                .GetRequiredService<SteamService>();
+
+            var players = await context.Players
+                .Where(p => !string.IsNullOrWhiteSpace(p.SteamProfileUrl))
+                .ToListAsync(cancellationToken);
+
+            _logger.LogInformation(
+                "Found {Count} players with Steam profile URLs.",
+                players.Count);
+
+            int updatedCount = 0;
+
+            foreach (var player in players)
             {
-                var steamId64 = await steamService.ResolveSteamId64Async(
-                    player.SteamProfileUrl!);
+                cancellationToken.ThrowIfCancellationRequested();
 
-                if (string.IsNullOrWhiteSpace(steamId64))
+                if (string.IsNullOrWhiteSpace(player.SteamId64))
+                {
+                    var steamId64 = await steamService.ResolveSteamId64Async(
+                        player.SteamProfileUrl!);
+
+                    if (string.IsNullOrWhiteSpace(steamId64))
+                    {
+                        _logger.LogWarning(
+                            "Could not resolve SteamID64 for player ID {PlayerId}.",
+                            player.Id);
+
+                        continue;
+                    }
+
+                    player.SteamId64 = steamId64;
+
+                    await context.SaveChangesAsync(cancellationToken);
+
+                }
+
+                var latestName = await steamService.GetLatestSteamNameAsync(
+                    player.SteamId64!);
+
+                if (string.IsNullOrWhiteSpace(latestName))
                 {
                     _logger.LogWarning(
-                        "Could not resolve SteamID64 for player ID {PlayerId}.",
+                        "Could not retrieve latest Steam name for player ID {PlayerId}.",
                         player.Id);
 
                     continue;
                 }
 
-                player.SteamId64 = steamId64;
+                player.LatestSteamName = latestName;
+                player.SteamNameLastUpdated = DateTime.UtcNow;
 
-                // Save the resolved ID even if the name lookup later fails.
-                await context.SaveChangesAsync(stoppingToken);
-            }
+                await context.SaveChangesAsync(cancellationToken);
 
-            // Retrieve the latest Steam persona name.
-            var latestName = await steamService.GetLatestSteamNameAsync(
-                player.SteamId64!);
+                updatedCount++;
 
-            if (string.IsNullOrWhiteSpace(latestName))
-            {
-                _logger.LogWarning(
-                    "Could not retrieve latest Steam name for player ID {PlayerId}.",
+                _logger.LogInformation(
+                    "Updated Steam name for player ID {PlayerId}.",
                     player.Id);
-
-                continue;
             }
 
-            // Update only when Steam returns a valid name.
-            player.LatestSteamName = latestName;
-            player.SteamNameLastUpdated = DateTime.UtcNow;
 
-            await context.SaveChangesAsync(stoppingToken);
-
-            _logger.LogInformation(
-                "Updated Steam name for player ID {PlayerId}.",
-                player.Id);
+            _logger.LogInformation("Steam name synchronization completed.");
+            return updatedCount;
+        }
+        finally
+        {
+            _syncLock.Release();
         }
     }
 }
