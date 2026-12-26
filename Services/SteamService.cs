@@ -39,10 +39,28 @@ public class SteamService
                 return null;
 
             // Already a SteamID64
+            // Direct SteamID64 profile URL
             if (segments[0].Equals("profiles",
                     StringComparison.OrdinalIgnoreCase))
             {
-                return segments[1];
+                var steamId64 = segments[1];
+
+                // SteamID64 must contain exactly 17 digits.
+                if (steamId64.Length != 17 ||
+                    !steamId64.All(char.IsDigit))
+                {
+                    return null;
+                }
+
+                // Verify that Steam returns a player summary for this ID.
+                var latestName = await GetLatestSteamNameAsync(steamId64);
+
+                if (string.IsNullOrWhiteSpace(latestName))
+                {
+                    return null;
+                }
+
+                return steamId64;
             }
 
             // Custom profile URL
