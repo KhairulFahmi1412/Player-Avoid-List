@@ -64,13 +64,31 @@ namespace PlayerAvoidList.Controllers
         // POST: Players/Create
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,PlayerName,SteamProfileUrl,Notes,GameId")] Player player)
         {
+            // Validate Steam profile URL if provided.
+            if (!string.IsNullOrWhiteSpace(player.SteamProfileUrl))
+            {
+                var steamId64 = await _steamService.ResolveSteamId64Async(
+                    player.SteamProfileUrl);
+
+                if (string.IsNullOrWhiteSpace(steamId64))
+                {
+                    ModelState.AddModelError(
+                        nameof(player.SteamProfileUrl),
+                        "Unable to resolve this Steam profile. Please check the URL.");
+                }
+                else
+                {
+                    player.SteamId64 = steamId64;
+                }
+            }
+
             if (ModelState.IsValid)
             {
-                // Retrieve the authenticated SSO subject
                 var subject = User.FindFirst("sub")?.Value
                     ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 
@@ -79,7 +97,6 @@ namespace PlayerAvoidList.Controllers
                     return Forbid();
                 }
 
-                // Find the corresponding PAL user
                 var palUser = await _context.PalUsers
                     .SingleOrDefaultAsync(u => u.SsoSubject == subject);
 
@@ -88,7 +105,6 @@ namespace PlayerAvoidList.Controllers
                     return Forbid();
                 }
 
-                // Associate the player with the current PAL user
                 player.CreatedByUserId = palUser.Id;
 
                 _context.Players.Add(player);
@@ -97,9 +113,12 @@ namespace PlayerAvoidList.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewData["GameId"] = new SelectList(_context.Games, "Id", "Name", player.GameId);
+            ViewData["GameId"] = new SelectList(
+                _context.Games, "Id", "Name", player.GameId);
+
             return View(player);
         }
+
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -120,6 +139,7 @@ namespace PlayerAvoidList.Controllers
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,PlayerName,SteamProfileUrl,Notes,GameId")] Player player)
@@ -129,26 +149,70 @@ namespace PlayerAvoidList.Controllers
                 return NotFound();
             }
 
+            var existingPlayer = await _context.Players.FindAsync(id);
+
+            if (existingPlayer == null)
+            {
+                return NotFound();
+            }
+
+            // Keep the existing SteamID64 unless the URL changes.
+            string? resolvedSteamId64 = existingPlayer.SteamId64;
+
+            if (!string.IsNullOrWhiteSpace(player.SteamProfileUrl))
+            {
+                bool steamUrlChanged = !string.Equals(
+                    player.SteamProfileUrl.Trim(),
+                    existingPlayer.SteamProfileUrl?.Trim(),
+                    StringComparison.OrdinalIgnoreCase);
+
+                if (steamUrlChanged)
+                {
+                    resolvedSteamId64 = await _steamService.ResolveSteamId64Async(
+                        player.SteamProfileUrl);
+
+                    if (string.IsNullOrWhiteSpace(resolvedSteamId64))
+                    {
+                        ModelState.AddModelError(
+                            nameof(player.SteamProfileUrl),
+                            "Unable to resolve this Steam profile. Please check the URL.");
+                    }
+                }
+            }
+            else
+            {
+                resolvedSteamId64 = null;
+            }
+
             if (ModelState.IsValid)
             {
-                var existingPlayer = await _context.Players.FindAsync(id);
-
-                if (existingPlayer == null)
-                {
-                    return NotFound();
-                }
+                // Remember the old SteamID64 before updating.
+                bool steamAccountChanged = !string.Equals(
+                    existingPlayer.SteamId64,
+                    resolvedSteamId64,
+                    StringComparison.Ordinal);
 
                 existingPlayer.PlayerName = player.PlayerName;
                 existingPlayer.SteamProfileUrl = player.SteamProfileUrl;
+                existingPlayer.SteamId64 = resolvedSteamId64;
                 existingPlayer.Notes = player.Notes;
                 existingPlayer.GameId = player.GameId;
+
+                // Clear old Steam name data if the account changed.
+                if (steamAccountChanged)
+                {
+                    existingPlayer.LatestSteamName = null;
+                    existingPlayer.SteamNameLastUpdated = null;
+                }
 
                 await _context.SaveChangesAsync();
 
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewData["GameId"] = new SelectList(_context.Games, "Id", "Name", player.GameId);
+            ViewData["GameId"] = new SelectList(
+                _context.Games, "Id", "Name", player.GameId);
+
             return View(player);
         }
 
