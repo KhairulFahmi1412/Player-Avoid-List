@@ -13,6 +13,14 @@ public class Player
     [StringLength(500)]
     public string? SteamProfileUrl { get; set; }
 
+    [StringLength(20)]
+    public string? SteamId64 { get; set; }
+
+    [StringLength(100)]
+    public string? LatestSteamName { get; set; }
+
+    public DateTime? SteamNameLastUpdated { get; set; }
+
     [StringLength(2000)]
     public string? Notes { get; set; }
 

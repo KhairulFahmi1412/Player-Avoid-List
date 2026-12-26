@@ -1,13 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using PlayerAvoidList.Data;
 using PlayerAvoidList.Models;
-using Microsoft.AspNetCore.Authorization;
+using PlayerAvoidList.Services;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace PlayerAvoidList.Controllers
 {
@@ -15,10 +16,14 @@ namespace PlayerAvoidList.Controllers
     public class PlayersController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly SteamService _steamService;
 
-        public PlayersController(ApplicationDbContext context)
+        public PlayersController(
+            ApplicationDbContext context,
+            SteamService steamService)
         {
             _context = context;
+            _steamService = steamService;
         }
 
         // GET: Players
@@ -114,6 +119,7 @@ namespace PlayerAvoidList.Controllers
         // POST: Players/Edit/5
         // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,PlayerName,SteamProfileUrl,Notes,GameId")] Player player)
@@ -125,27 +131,27 @@ namespace PlayerAvoidList.Controllers
 
             if (ModelState.IsValid)
             {
-                try
+                var existingPlayer = await _context.Players.FindAsync(id);
+
+                if (existingPlayer == null)
                 {
-                    _context.Update(player);
-                    await _context.SaveChangesAsync();
+                    return NotFound();
                 }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!PlayerExists(player.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+
+                existingPlayer.PlayerName = player.PlayerName;
+                existingPlayer.SteamProfileUrl = player.SteamProfileUrl;
+                existingPlayer.Notes = player.Notes;
+                existingPlayer.GameId = player.GameId;
+
+                await _context.SaveChangesAsync();
+
                 return RedirectToAction(nameof(Index));
             }
+
             ViewData["GameId"] = new SelectList(_context.Games, "Id", "Name", player.GameId);
             return View(player);
         }
+
 
         // GET: Players/Delete/5
         public async Task<IActionResult> Delete(int? id)
@@ -184,6 +190,48 @@ namespace PlayerAvoidList.Controllers
         private bool PlayerExists(int id)
         {
             return _context.Players.Any(e => e.Id == id);
+        }
+
+        //[Authorize(Roles = "Admin")]
+        public async Task<IActionResult> TestSteam(int id)
+        {
+            var player = await _context.Players.FindAsync(id);
+
+            if (player == null)
+                return NotFound("Player not found.");
+
+            if (string.IsNullOrWhiteSpace(player.SteamProfileUrl))
+                return BadRequest("This player has no Steam profile URL.");
+
+            // Resolve SteamID64 if it hasn't been saved yet
+            if (string.IsNullOrWhiteSpace(player.SteamId64))
+            {
+                var steamId64 = await _steamService.ResolveSteamId64Async(
+                    player.SteamProfileUrl);
+
+                if (string.IsNullOrWhiteSpace(steamId64))
+                    return BadRequest("Could not resolve SteamID64 from the profile URL.");
+
+                player.SteamId64 = steamId64;
+            }
+
+            // Retrieve latest Steam name
+            var latestName = await _steamService.GetLatestSteamNameAsync(
+                player.SteamId64);
+
+            if (string.IsNullOrWhiteSpace(latestName))
+                return BadRequest("Could not retrieve the latest Steam name.");
+
+            player.LatestSteamName = latestName;
+            player.SteamNameLastUpdated = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return Content(
+                $"Player: {player.PlayerName}\n" +
+                $"SteamID64: {player.SteamId64}\n" +
+                $"Latest Steam Name: {player.LatestSteamName}\n" +
+                $"Updated: {player.SteamNameLastUpdated:yyyy-MM-dd HH:mm:ss} UTC");
         }
 
         public IActionResult TestAuth()

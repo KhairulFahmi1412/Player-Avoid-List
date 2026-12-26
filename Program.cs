@@ -1,11 +1,12 @@
-using Microsoft.EntityFrameworkCore;
-using PlayerAvoidList.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.EntityFrameworkCore;
+using PlayerAvoidList.Data;
+using PlayerAvoidList.Models;
+using PlayerAvoidList.Services;
 using System.Net;
 using System.Security.Claims;
-using PlayerAvoidList.Models;
 
 DotNetEnv.Env.Load();
 
@@ -35,6 +36,8 @@ Console.WriteLine($"Config connection string: {configConnection?.Replace("Passwo
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddHttpClient<SteamService>();
 
 // Authentication configuration
 builder.Services

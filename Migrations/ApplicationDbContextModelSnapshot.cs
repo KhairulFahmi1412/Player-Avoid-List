@@ -102,6 +102,10 @@ namespace PlayerAvoidList.Migrations
                     b.Property<int>("GameId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("LatestSteamName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<string>("Notes")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
@@ -110,6 +114,13 @@ namespace PlayerAvoidList.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<string>("SteamId64")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("SteamNameLastUpdated")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("SteamProfileUrl")
                         .HasMaxLength(500)
