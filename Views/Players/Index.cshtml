@@ -35,21 +35,14 @@
     <table id="playersTable" class="table table-striped table-hover">
         <thead>
             <tr>
-                <th>
-                    @Html.DisplayNameFor(model => model.PlayerName)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.SteamProfileUrl)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.Notes)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.Game)
-                </th>
-                <th>
-                    Added By
-                </th>
+                <th>Player Name</th>
+                <th>Latest Steam Name</th>
+                <th>Notes</th>
+                <th>Game</th>
+                <th>Added By</th>
+                <th>Steam Profile</th>
+                <th>SteamID64</th>
+                <th>Last Steam Sync (UTC)</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -60,6 +53,36 @@
                     <td>
                         @Html.DisplayFor(modelItem => item.PlayerName)
                     </td>
+
+                    <td>
+                        @if (!string.IsNullOrWhiteSpace(item.LatestSteamName))
+                        {
+                            @item.LatestSteamName
+                        }
+                        else
+                        {
+                            <span class="text-muted">Not synced</span>
+                        }
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Notes)
+                    </td>
+
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Game.Name)
+                    </td>
+
+                    <td>
+                        @if (item.CreatedByUser == null)
+                        {
+                            <span class="text-muted">Unknown</span>
+                        }
+                        else
+                        {
+                            @Html.DisplayFor(modelItem => item.CreatedByUser.DisplayName)
+                        }
+                    </td>
+
                     <td>
                         @if (!string.IsNullOrWhiteSpace(item.SteamProfileUrl))
                         {
@@ -74,22 +97,33 @@
                             <span class="text-muted">Not provided</span>
                         }
                     </td>
+
                     <td>
-                        @Html.DisplayFor(modelItem => item.Notes)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.Game.Name)
-                    </td>
-                    <td>
-                        @if (item.CreatedByUser == null)
+                        @if (!string.IsNullOrWhiteSpace(item.SteamId64))
                         {
-                            <span class="text-muted">Unknown</span>
+                            <span class="text-nowrap">@item.SteamId64</span>
                         }
                         else
                         {
-                            @Html.DisplayFor(modelItem => item.CreatedByUser.DisplayName)
-                    }
+                            <span class="text-muted">Not resolved</span>
+                        }
                     </td>
+
+                    <td>
+                        @if (item.SteamNameLastUpdated.HasValue)
+                        {
+                            <span class="text-nowrap">
+                                @item.SteamNameLastUpdated.Value.ToString("yyyy-MM-dd HH:mm:ss")
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Never</span>
+                        }
+                    </td>
+
+
+
                     <td>
                         <div class="d-flex gap-2">
                             <a asp-action="Edit"
@@ -137,7 +171,7 @@
                 },
                 columnDefs: [
                     {
-                        targets: 4,
+                        targets: [7, 8],
                         orderable: false,
                         searchable: false
                     }
@@ -150,8 +184,6 @@
             );
 
             document.getElementById('playersSearch').appendChild(searchBox);
-
-         
 
             // Populate game filter dynamically
             const gameFilter = document.getElementById('gameFilter');
