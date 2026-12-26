@@ -11,9 +11,24 @@
 
 <div class="form-card">
     <div class="player-details">
+
         <div class="detail-item">
             <div class="detail-label">Player Name</div>
             <div class="detail-value">@Model.PlayerName</div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Latest Steam Name</div>
+            <div class="detail-value">
+                @if (!string.IsNullOrWhiteSpace(Model.LatestSteamName))
+                {
+                    @Model.LatestSteamName
+                }
+                else
+                {
+                    <span class="text-muted">Not synced yet</span>
+                }
+            </div>
         </div>
 
         <div class="detail-item">
@@ -30,6 +45,34 @@
                 else
                 {
                     <span class="text-muted">Not provided</span>
+                }
+            </div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">SteamID64</div>
+            <div class="detail-value">
+                @if (!string.IsNullOrWhiteSpace(Model.SteamId64))
+                {
+                    @Model.SteamId64
+                }
+                else
+                {
+                    <span class="text-muted">Not resolved</span>
+                }
+            </div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Last Steam Sync (UTC)</div>
+            <div class="detail-value">
+                @if (Model.SteamNameLastUpdated.HasValue)
+                {
+                    @Model.SteamNameLastUpdated.Value.ToString("yyyy-MM-dd HH:mm:ss")
+                }
+                else
+                {
+                    <span class="text-muted">Never</span>
                 }
             </div>
         </div>
@@ -52,6 +95,14 @@
             <div class="detail-label">Game</div>
             <div class="detail-value">@(Model.Game?.Name ?? "Unknown")</div>
         </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Added By</div>
+            <div class="detail-value">
+                @(Model.CreatedByUser?.DisplayName ?? "Unknown")
+            </div>
+        </div>
+
     </div>
 
     <hr class="my-4" />
