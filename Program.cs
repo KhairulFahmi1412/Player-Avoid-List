@@ -38,6 +38,7 @@ Console.WriteLine($"Config connection string: {configConnection?.Replace("Passwo
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddHttpClient<SteamService>();
+builder.Services.AddHostedService<SteamNameSyncService>();
 
 // Authentication configuration
 builder.Services
